@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Story Grimoire - Final Story</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            margin: 0; 
+            overflow: hidden; 
+            background: radial-gradient(circle at center, #240000 0%, #0a0001 50%, #000000 100%); 
+            font-family: 'Playfair Display', serif; 
+        }
+        
+        #vignette {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, transparent 55%, rgba(20, 0, 0, 0.7) 100%);
+            pointer-events: none; z-index: 5;
+        }
+
+        #noise {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.06; pointer-events: none; z-index: 6;
+            filter: contrast(150%);
+        }
+
+        #ui {
+            position: absolute; bottom: 30px; width: 100%; text-align: center;
+            color: #ffdd99; font-size: 12px; pointer-events: none;
+            letter-spacing: 3px; text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(255, 221, 153, 0.5);
+            z-index: 10; opacity: 0.8;
+        }
+
+        /* --- STYLE CHO PHẦN CREDIT MỚI --- */
+        #credit {
+            position: absolute; bottom: 20px; right: 20px;
+            color: #d4af37; font-family: 'Playfair Display', serif;
+            font-size: 12px; letter-spacing: 2px;
+            z-index: 100; opacity: 0.6;
+            text-shadow: 0 0 5px rgba(212, 175, 55, 0.5);
+            font-style: italic; pointer-events: none;
+        }
+
+        #subtitle-container {
+            position: absolute; bottom: 80px; width: 100%; 
+            display: flex; justify-content: center; pointer-events: none; z-index: 20;
+        }
+        #subtitle {
+            font-family: 'Playfair Display', serif; 
+            font-weight: 700; font-style: italic; font-size: 24px; color: #ffdd99; 
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+            background: rgba(20, 0, 0, 0.8); border: 2px solid #d4af37; border-radius: 0px;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3), inset 0 0 20px rgba(0,0,0,0.8);
+            padding: 20px 50px; backdrop-filter: blur(5px);
+            opacity: 0; transition: opacity 0.5s ease-in-out;
+            max-width: 80%; text-align: center; line-height: 1.5;
+        }
+
+        #loading-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; color: #d4af37; z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 1s;
+        }
+        .loader { border: 5px solid #333; border-top: 5px solid #d4af37; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin-bottom: 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        #cam-feedback,
+        #ai-status {
+            display: none !important;
+        }
+
+        /* --- MAGIC LOCK STYLES --- */
+        #lock-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(139, 0, 50, 0.85), rgba(25, 0, 51, 0.85));
+            backdrop-filter: blur(10px);
+            z-index: 9000;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 2s ease-in-out, visibility 2s;
+            pointer-events: auto;
+            touch-action: none;
+        }
+
+        #lock-canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            touch-action: none;
+            background: radial-gradient(circle at 30% 50%, rgba(255, 105, 180, 0.1), transparent 50%),
+                        radial-gradient(circle at 70% 50%, rgba(255, 20, 147, 0.1), transparent 50%);
+            animation: bgShift 8s ease-in-out infinite;
+        }
+        
+        @keyframes bgShift {
+            0%, 100% { filter: brightness(1) hue-rotate(0deg); }
+            50% { filter: brightness(1.1) hue-rotate(10deg); }
+        }
+        #unlock-btn {
+            position: absolute; right: 20px; top: 20px; z-index: 9010;
+            background: rgba(255,215,0,0.95); color: #220; border: none; padding: 10px 16px;
+            font-size: 14px; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+        #lock-ui {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 320px; height: auto;
+            background: linear-gradient(135deg, rgba(255, 105, 180, 0.15), rgba(255, 20, 147, 0.15));
+            border: 2px solid #ff1493; border-radius: 20px; padding: 40px 30px;
+            text-align: center; z-index: 9020; box-shadow: 0 0 40px rgba(255, 20, 147, 0.4), inset 0 0 20px rgba(255, 192, 203, 0.1);
+            backdrop-filter: blur(5px);
+            animation: lockUIFadeIn 0.8s ease-out;
+        }
+        
+        @keyframes lockUIFadeIn {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+        #lock-display {
+            font-size: 32px; letter-spacing: 12px; color: #ff1493; margin-bottom: 25px; font-family: 'Playfair Display', serif;
+            height: 45px; line-height: 45px; font-weight: bold; text-shadow: 0 0 10px rgba(255, 20, 147, 0.5);
+        }
+        .lock-keypad {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(60px, 1fr));
+            gap: 12px;
+            margin-bottom: 25px;
+            justify-items: center;
+            width: 100%;
+        }
+        .lock-btn {
+            border: 2px solid #ff69b4;
+            background: linear-gradient(135deg, rgba(255, 105, 180, 0.3), rgba(255, 20, 147, 0.2));
+            color: #ff1493; cursor: pointer; font-weight: bold;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 15px rgba(255, 20, 147, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+        .lock-btn:hover {
+            background: linear-gradient(135deg, rgba(255, 105, 180, 0.7), rgba(255, 20, 147, 0.6));
+            box-shadow: 0 6px 20px rgba(255, 20, 147, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            color: #fff;
+        }
+        .lock-keypad .lock-btn {
+            width: 60px; height: 60px; font-size: 20px; border-radius: 50%;
+        }
+        .lock-keypad .lock-btn:hover {
+            transform: scale(1.1);
+        }
+        .lock-btn:active { transform: scale(0.98); }
+        .lock-keypad .lock-btn[data-num="0"] { grid-column: 2 / 3; }
+        
+        #lock-submit, #lock-clear {
+            width: 140px; height: 45px; font-size: 16px; border-radius: 25px;
+            margin: 0 auto; display: block;
+        }
+        #lock-submit:hover, #lock-clear:hover {
+            transform: scale(1.05);
+        }
+        #lock-clear { margin-top: 12px; }
+
+        #final-text {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Playfair Display', serif;
+            font-size: 150px; 
+            color: #ff1493;
+            opacity: 0;
+            pointer-events: none;
+            text-shadow: 0 0 20px #ff69b4, 0 0 40px #ff1493, 0 0 80px rgba(255, 20, 147, 0.6);
+            transition: opacity 1.5s ease-out;
+            z-index: 100;
+            letter-spacing: 0;
+            white-space: nowrap; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            animation: heartBeat 0.6s ease-in-out infinite;
+        }
+        
+        @keyframes heartBeat {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            25% { transform: translate(-50%, -50%) scale(1.15); }
+            50% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        #guide-text {
+            position: absolute; top: 15%; 
+            width: 100%; text-align: center;
+            font-family: 'Playfair Display', serif;
+            color: #ffdd99; font-size: 14px; letter-spacing: 4px;
+            text-transform: uppercase; opacity: 0.6;
+            pointer-events: none;
+            transition: opacity 0.5s;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+            animation: pulseGuide 3s infinite ease-in-out;
+        }
+        @keyframes pulseGuide { 0% { opacity: 0.4; } 50% { opacity: 0.8; } 100% { opacity: 0.4; } }
+
+        /* --- NÚT NHẠC --- */
+        #music-btn {
+            position: fixed; bottom: 20px; left: 20px; z-index: 200;
+            width: 46px; height: 46px; border-radius: 50%;
+            background: rgba(255,182,193,0.25);
+            border: 2px solid rgba(255,182,193,0.55);
+            color: #ff69b4; font-size: 20px; cursor: pointer;
+            display: none; align-items: center; justify-content: center;
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255,105,180,0.2);
+        }
+        #music-btn:hover { transform: scale(1.12); background: rgba(255,182,193,0.5); }
+
+        /* --- NÚT THƯ --- */
+        #letter-btn {
+            position: fixed; bottom: 20px; right: 20px; z-index: 200;
+            width: 52px; height: 52px; border-radius: 50%;
+            background: rgba(255,182,193,0.25);
+            border: 2px solid rgba(255,182,193,0.55);
+            color: #ff69b4; font-size: 26px; cursor: pointer;
+            display: none; align-items: center; justify-content: center;
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255,105,180,0.2);
+            animation: floatBtn 3s ease-in-out infinite;
+        }
+        #letter-btn:hover { transform: scale(1.12) !important; }
+        @keyframes floatBtn {
+            0%,100% { box-shadow: 0 4px 15px rgba(255,105,180,0.2); }
+            50% { box-shadow: 0 8px 28px rgba(255,105,180,0.45); }
+        }
+
+        /* --- PHOTOBOOTH OVERLAY --- */
+        #photobooth-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #fff0f8 0%, #f5eeff 50%, #fff5fb 100%);
+            z-index: 500; display: none; flex-direction: column;
+            align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 1.2s ease;
+            overflow: hidden;
+        }
+        #photobooth-overlay.active { display: flex; }
+        #photobooth-overlay.visible { opacity: 1; }
+        #pb-close {
+            position: absolute; top: 22px; right: 28px;
+            background: none; border: none; font-size: 26px;
+            color: #c06090; cursor: pointer; opacity: 0.6; z-index: 10;
+            transition: opacity 0.3s;
+        }
+        #pb-close:hover { opacity: 1; }
+        .pb-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(16px, 3vw, 26px); font-style: italic;
+            color: #a84878; margin-bottom: 24px; letter-spacing: 3px;
+            text-shadow: 0 2px 10px rgba(168,72,120,0.2);
+        }
+        .pb-photo-frame {
+            position: relative; width: min(360px, 82vw);
+            background: #fff; padding: 16px 16px 50px 16px;
+            box-shadow: 0 20px 60px rgba(168,72,120,0.2), 0 6px 18px rgba(0,0,0,0.08);
+            border-radius: 2px;
+            transition: transform 0.6s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .pb-photo-frame img {
+            width: 100%; aspect-ratio: 1/1; object-fit: cover;
+            display: block; transition: opacity 0.5s ease;
+        }
+        .pb-photo-caption {
+            position: absolute; bottom: 12px; left: 0; right: 0;
+            text-align: center; font-family: 'Playfair Display', serif;
+            font-style: italic; font-size: 13px; color: #a84878; letter-spacing: 1px;
+        }
+        .pb-counter {
+            margin-top: 16px; font-family: 'Playfair Display', serif;
+            font-size: 12px; color: #c06090; letter-spacing: 4px; opacity: 0.55;
+        }
+        .pb-nav { display: flex; gap: 14px; margin-top: 18px; }
+        .pb-nav button {
+            background: rgba(255,182,193,0.3);
+            border: 2px solid #ffb6c1; color: #a84878;
+            padding: 8px 22px; border-radius: 25px;
+            font-family: 'Playfair Display', serif; font-size: 13px;
+            cursor: pointer; transition: all 0.3s ease;
+            backdrop-filter: blur(5px); letter-spacing: 1px;
+        }
+        .pb-nav button:hover { background: rgba(255,105,180,0.4); transform: scale(1.05); }
+        .pb-hearts { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+        .pb-heart {
+            position: absolute; opacity: 0;
+            animation: floatHeart 5s ease-in infinite;
+        }
+        @keyframes floatHeart {
+            0% { opacity:0; transform: translateY(100vh) scale(0.5); }
+            15% { opacity:0.65; }
+            85% { opacity:0.2; }
+            100% { opacity:0; transform: translateY(-60px) scale(1); }
+        }
+
+        /* --- LETTER OVERLAY --- */
+        #letter-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,243,251,0.93);
+            backdrop-filter: blur(20px);
+            z-index: 600; display: none; flex-direction: column;
+            align-items: center; justify-content: flex-start;
+            padding: 40px 16px 20px; box-sizing: border-box;
+            opacity: 0; transition: opacity 0.5s ease; overflow: hidden;
+        }
+        #letter-overlay.active { display: flex; }
+        #letter-overlay.visible { opacity: 1; }
+        #letter-close {
+            position: absolute; top: 18px; right: 22px;
+            background: rgba(255,182,193,0.35); border: 2px solid #ffb6c1;
+            color: #a04070; width: 38px; height: 38px; border-radius: 50%;
+            font-size: 16px; cursor: pointer; display: flex;
+            align-items: center; justify-content: center;
+            transition: all 0.3s ease; z-index: 10;
+        }
+        #letter-close:hover { background: rgba(255,105,180,0.45); transform: scale(1.1); }
+        .letter-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(15px, 3vw, 21px); font-style: italic;
+            color: #a04070; margin-bottom: 18px; letter-spacing: 2px; text-align: center;
+        }
+        .letter-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .letter-tab {
+            background: rgba(255,182,193,0.2);
+            border: 2px solid #ffb6c1; color: #a04070;
+            padding: 7px 18px; border-radius: 20px;
+            font-family: 'Playfair Display', serif; font-size: 13px;
+            cursor: pointer; transition: all 0.3s ease; letter-spacing: 1px;
+        }
+        .letter-tab.active, .letter-tab:hover {
+            background: rgba(255,105,180,0.35);
+            border-color: #ff69b4; color: #880044;
+        }
+        .letter-viewer {
+            width: min(480px, 90vw); max-height: calc(100vh - 220px);
+            overflow-y: auto; display: flex; flex-direction: column;
+            align-items: center; gap: 16px; padding: 4px 4px 20px;
+            scrollbar-width: thin; scrollbar-color: #ffb6c1 transparent;
+        }
+        .letter-viewer::-webkit-scrollbar { width: 5px; }
+        .letter-viewer::-webkit-scrollbar-thumb { background: #ffb6c1; border-radius: 10px; }
+        .letter-viewer img {
+            width: 100%; border-radius: 8px;
+            box-shadow: 0 8px 30px rgba(160,64,112,0.15);
+            transition: transform 0.3s ease, opacity 0.5s ease;
+        }
+        .letter-viewer img:hover { transform: scale(1.02); }
+        .letter-placeholder {
+            width: 100%; padding: 30px 20px; text-align: center;
+            background: rgba(255,182,193,0.12); border-radius: 10px;
+            color: #a04070; font-family: 'Playfair Display', serif;
+            border: 2px dashed #ffb6c1; font-size: 14px; line-height: 2;
+        }
+
+        /* --- NÚT NHẬT KÝ --- */
+        #diary-btn {
+            position: fixed; bottom: 20px; right: 85px; z-index: 200;
+            width: 52px; height: 52px; border-radius: 50%;
+            background: rgba(255,182,193,0.25);
+            border: 2px solid rgba(255,182,193,0.55);
+            color: #ff69b4; font-size: 26px; cursor: pointer;
+            display: none; align-items: center; justify-content: center;
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255,105,180,0.2);
+            animation: floatBtn 3s ease-in-out infinite;
+            animation-delay: 0.5s;
+        }
+        #diary-btn:hover { transform: scale(1.12) !important; background: rgba(255,182,193,0.5); }
+
+        /* --- DIARY OVERLAY --- */
+        #diary-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 2, 5, 0.82);
+            backdrop-filter: blur(8px);
+            z-index: 550; display: none; 
+            align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.8s ease;
+            overflow: hidden;
+        }
+        #diary-overlay.active { display: flex; }
+        #diary-overlay.visible { opacity: 1; }
+        #diary-close {
+            position: absolute; top: 22px; right: 28px;
+            background: rgba(255,182,193,0.3); border: 2px solid #ffb6c1;
+            color: #a84878; width: 38px; height: 38px; border-radius: 50%;
+            font-size: 16px; cursor: pointer; display: flex;
+            align-items: center; justify-content: center;
+            transition: all 0.3s ease; z-index: 10;
+        }
+        #diary-close:hover { background: rgba(255,105,180,0.5); transform: scale(1.1); color: #fff; }
+        
+        .diary-paper {
+            width: min(600px, 90vw);
+            max-height: 82vh;
+            background: #fdfaf2;
+            border: 2px solid #d4af37;
+            border-radius: 4px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5), inset 0 0 40px rgba(212,175,55,0.15);
+            padding: 35px 25px;
+            box-sizing: border-box;
+            display: flex; flex-direction: column;
+            position: relative;
+            background-image: radial-gradient(rgba(212, 175, 55, 0.05) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        
+        .diary-paper::before {
+            content: ''; position: absolute; top: 0; right: 0;
+            width: 0; height: 0;
+            border-style: solid;
+            border-width: 0 30px 30px 0;
+            border-color: transparent transparent #ebd9b0 transparent;
+            box-shadow: -3px 3px 5px rgba(0,0,0,0.1);
+        }
+        
+        .diary-header {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px; font-style: italic; font-weight: bold;
+            color: #8b1e4f; text-align: center; margin-bottom: 20px;
+            letter-spacing: 2px; border-bottom: 1px dashed rgba(139,30,79,0.3);
+            padding-bottom: 12px;
+        }
+        
+        .diary-content {
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-right: 10px;
+            scrollbar-width: thin;
+            scrollbar-color: #d4af37 transparent;
+        }
+        .diary-content::-webkit-scrollbar { width: 5px; }
+        .diary-content::-webkit-scrollbar-thumb { background: #d4af37; border-radius: 10px; }
+        
+        .diary-chapter {
+            margin-bottom: 24px;
+        }
+        .chapter-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 17px; font-weight: bold;
+            color: #a04070; margin-bottom: 10px;
+            line-height: 1.4; letter-spacing: 0.5px;
+            border-left: 3px solid #ff69b4; padding-left: 8px;
+        }
+        .chapter-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 14.5px; line-height: 1.75;
+            color: #4a332d; text-align: justify;
+            text-indent: 20px;
+        }
+        .chapter-closing {
+            font-family: 'Playfair Display', serif;
+            font-size: 15px; font-style: italic; font-weight: bold;
+            color: #d02060; text-align: right;
+            margin-top: 15px; letter-spacing: 0.5px;
+        }
+        
+        .chapter-divider {
+            text-align: center; font-size: 18px; color: #d4af37;
+            margin: 15px 0 20px; opacity: 0.7;
+        }
+        
+        .diary-footer {
+            text-align: center; font-family: 'Playfair Display', serif;
+            font-size: 13px; font-style: italic; color: #8b1e4f;
+            margin-top: 18px; border-top: 1px dashed rgba(139,30,79,0.3);
+            padding-top: 12px; letter-spacing: 3px; font-weight: bold;
+        }
+    </style>
+    
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+    <div id="loading-screen">
+        <div class="loader"></div>
+        <div style="font-size: 12px; color: #888;">Đang tải phép thuật...</div>
+    </div>
+
+    <!-- Script dự phòng: ẩn loading screen sau 6 giây nếu Three.js không load được -->
+    <script>
+        window.__hideLoadingFallback = setTimeout(function() {
+            var ls = document.getElementById('loading-screen');
+            if (ls) {
+                ls.style.opacity = '0';
+                ls.style.transition = 'opacity 1s';
+                setTimeout(function() { if (ls.parentNode) ls.parentNode.removeChild(ls); }, 1100);
+            }
+        }, 6000);
+    </script>
+
+    <div id="lock-overlay">
+        <canvas id="lock-canvas"></canvas>
+        <div id="lock-ui">
+            <div style="font-size: 56px; margin-bottom: 15px; filter: drop-shadow(0 0 8px rgba(255, 20, 147, 0.5));">❤️</div>
+            <div style="font-size: 18px; color: #ff69b4; margin-bottom: 20px; font-style: italic; letter-spacing: 2px;">MỞ KHOÁ TRÁI TIM</div>
+            <div id="lock-display">----</div>
+            <div class="lock-keypad">
+                <button class="lock-btn" data-num="1">1</button>
+                <button class="lock-btn" data-num="2">2</button>
+                <button class="lock-btn" data-num="3">3</button>
+                <button class="lock-btn" data-num="4">4</button>
+                <button class="lock-btn" data-num="5">5</button>
+                <button class="lock-btn" data-num="6">6</button>
+                <button class="lock-btn" data-num="7">7</button>
+                <button class="lock-btn" data-num="8">8</button>
+                <button class="lock-btn" data-num="9">9</button>
+                <button class="lock-btn" data-num="0">0</button>
+            </div>
+            <button id="lock-submit" class="lock-btn">Xác nhận</button>
+            <button id="lock-clear" class="lock-btn">Xóa</button>
+        </div>
+        <div id="final-text">
+            <span style="font-size: 3em; filter: drop-shadow(0 0 20px rgba(255, 20, 147, 0.8));">❤️</span>
+        </div>
+    </div>
+
+    <div id="vignette"></div>
+    <div id="noise"></div>
+    
+    <video id="webcam" autoplay playsinline style="display:none;"></video>
+    <canvas id="cam-feedback"></canvas> 
+    <div id="ai-status">Ready</div>
+
+    <div id="subtitle-container"><div id="subtitle"></div></div>
+    <div id="ui">Love Story Grimoire</div>
+
+    <div id="credit">Tân❤️Thảo</div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+        // ==========================================
+        // � NUMERIC LOCK MODULE
+        // ==========================================
+        const NumericLock = {
+            isLocked: true,
+            correctPass: '0406',
+            currentPass: '',
+            isSequenceActive: false,
+
+            init() {
+                const numBtns = document.querySelectorAll('.lock-btn[data-num]');
+                numBtns.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (this.currentPass.length < 4) {
+                            this.currentPass += btn.dataset.num;
+                            this.updateDisplay();
+                        }
+                    });
+                });
+
+                const submitBtn = document.getElementById('lock-submit');
+                if (submitBtn) {
+                    submitBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.checkPassword();
+                    });
+                }
+
+                const clearBtn = document.getElementById('lock-clear');
+                if (clearBtn) {
+                    clearBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.currentPass = '';
+                        this.updateDisplay();
+                    });
+                }
+            },
+
+            updateDisplay() {
+                const display = document.getElementById('lock-display');
+                if (display) {
+                    display.innerText = this.currentPass.split('').map(() => '●').join('') || '----';
+                }
+            },
+
+            checkPassword() {
+                if (this.currentPass === this.correctPass) {
+                    this.triggerUnlock();
+                } else {
+                    this.currentPass = '';
+                    this.updateDisplay();
+                    alert('Mật khẩu sai, thử lại!');
+                }
+            },
+
+            triggerUnlock() {
+                this.isLocked = false;
+                this.isSequenceActive = false;
+                const overlay = document.getElementById('lock-overlay');
+                if (overlay) {
+                    overlay.style.opacity = 0;
+                    overlay.style.pointerEvents = 'none';
+                    setTimeout(() => {
+                        document.getElementById('final-text').style.opacity = 1;
+                        setTimeout(() => { 
+                            overlay.style.display = 'none';
+                            startMusic(); // 🎵 Bật nhạc nền
+                            startAutoSequence(); // Tự động phát các chapters
+                        }, 2000);
+                    }, 1000);
+                }
+            }
+        };
+
+        const TRANSFORM_CONFIG = {
+            isZoomedIn: false,
+            autoRotateSpeed: 0.2,
+            zoomOut: { x: 0, y: 0, z: 0, scale: 0.5568 },
+            zoomIn: { x: 0, y: 0.42, z: 3.28, scale: 1.0382 }
+        };
+
+        const SCENE_CONFIG = {
+            spawn: { x: 0.3, y: 2.53, z: 5.0 },
+            hover: { height: 5.4, radius: 4.113, centerX: 0.4, centerZ: 4.6, verticalStep: 0 },
+            fx: { stormCount: 15, stormSpeedBase: 0.08, stormSpreadRad: 1.57, bloomStrength: 0.309, bloomRadius: 0.352, bloomThreshold: 0.963 }
+        };
+
+        // --- CỐT TRUYỆN 3 PHẦN ---
+        const STORY_PART_1 = `Khởi đầu của chúng mình là những ngày yêu xa, khi thế giới thu bé lại chỉ bằng một màn hình điện thoại. Yêu xa, cái cảm giác muốn gặp nhau đến phát điên cứ âm ỉ, day dứt. Những đêm dài đằng đẵng, tụi mình chẳng ai bảo ai, cứ thế gọi nhau qua cuộc call video. Có những đêm thao thức đến 3-4 giờ sáng, nghe tiếng đối phương thủ thỉ về mọi thứ trên đời, rồi cứ thế lặng nhìn nhau qua màn hình mà chẳng ai nỡ tắt máy, chỉ sợ rằng nếu ngắt kết nối, khoảng cách lại kéo dài thêm ngàn dặm.`;
+        const STORY_PART_2 = `Cả anh và em đều ghét cái sự chia cách của yêu xa. Và rồi, anh quyết định thực hiện chuyến hành trình hơn 100km để được đứng trước mặt em. Anh nhớ như in cảm giác hồi hộp đến run người, lần đầu tiên được thấy em ngoài đời thực chứ không phải qua màn hình.
+
+Anh mang đến cho em bó hoa mà anh đã cất công lựa chọn qua hơn 5 tiệm, chỉ vì muốn chọn những đóa hoa đẹp nhất, xứng đáng nhất với người con gái anh thương. Còn em, món quà em dành cho anh là chiếc áo polo – món quà mà anh cảm nhận rõ rệt sự tâm huyết, tỉ mỉ và kỹ càng trong từng lựa chọn của em. Đó không chỉ là trang phục, đó là sự quan tâm thấu đáo mà em gói ghém dành riêng cho anh.`;
+        const STORY_PART_3 = `Ngày hôm đó, mình cùng nhau ghi lại những khoảnh khắc hạnh phúc tại PhotoBooth. Dù sau đó, cơn mưa bất chợt kéo đến khiến kế hoạch dạo chơi Hồ Tây của chúng mình dang dở, nhưng anh lại chẳng hề tiếc nuối.
+
+Anh nhớ đã đọc được một câu nói thế này: “Khi bạn tìm được đúng người, trời sẽ đổ mưa vào buổi hẹn hò đầu tiên. Để rồi sau đó, là những giờ phút tâm sự thủ thỉ cùng nhau đến tận 3 giờ sáng.”
+
+Cảm ơn em, vì đã cùng anh vượt qua khoảng cách, vì đã xuất hiện trong cuộc đời anh. Cơn mưa hôm ấy không làm chúng mình xa nhau, mà chỉ làm cho những câu chuyện thêm sâu đậm và tình yêu thêm phần đáng nhớ.
+
+Mãi bên anh nhé, cô gái của anh!`;
+
+        const STORIES = [
+            { folder: "chuong1", title: "Những Khoảng Cách Chạm Nhau", lyricsRaw: STORY_PART_1 },
+            { folder: "chuong2", title: "Lần Đầu Chạm Mặt – 100km", lyricsRaw: STORY_PART_2 },
+            { folder: "chuong3", title: "Cơn Mưa Định Mệnh", lyricsRaw: STORY_PART_3 }
+        ];
+
+        const BOOK_WIDTH = 7; 
+        const BOOK_DIMS = { width: BOOK_WIDTH, height: BOOK_WIDTH * 1.414, depth: 1.5, pageCount: 3, pageThickness: 0.02, gap: 0.15 };
+        const COVER_URLS = { front: "bia1.png", back: "bia2.png", spineColor: "#501010" };
+
+        let scene, camera, renderer, composer, controls;
+        let bookWrapper, bookGroup, frontCoverPivot, pagePivots = [];
+        let currentPage = -1; 
+        const raycaster = new THREE.Raycaster(); const mouse = new THREE.Vector2();
+        let mainPolaroids = []; let decoyPolaroids = []; let isGalleryOpen = false; let zoomIndex = -1; 
+        let sharedDecoyGeo, sharedDecoyMat; let ambientParticles;
+        
+        // --- AMBIENT BOOKS VARIABLES ---
+        let floatingBooks = []; 
+
+        let lyricsInterval = null;
+        let currentSubtitleEl = document.getElementById('subtitle');
+
+        let sequenceTimeout = null;
+        let isSequenceRunning = false;
+
+        const video = document.getElementById("webcam");
+        const canvasElement = document.getElementById("cam-feedback");
+        const canvasCtx = canvasElement.getContext("2d");
+        const aiStatus = document.getElementById("ai-status");
+
+        const pageVertexShader = `uniform float uAngle; varying vec2 vUv; void main() { vUv = uv; vec3 pos = position; float angleNormalized = abs(uAngle) / 3.14159; float bendFactor = sin(angleNormalized * 3.14159); float distFromSpine = max(0.0, pos.x - 0.3); pos.z += pow(distFromSpine / 7.0, 2.0) * bendFactor * 2.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0); }`;
+        const pageFragmentShader = `uniform sampler2D mapFront; uniform sampler2D mapBack; uniform float uBrightness; varying vec2 vUv; void main() { vec4 texColor; float finalBrightness = uBrightness; if (gl_FrontFacing) { texColor = texture2D(mapFront, vUv); finalBrightness = uBrightness * 0.5; } else { texColor = texture2D(mapBack, vec2(1.0 - vUv.x, vUv.y)); } vec3 paperTint = vec3(1.0, 0.98, 0.95); vec3 brightColor = texColor.rgb * paperTint * finalBrightness; gl_FragColor = vec4(brightColor, 1.0); }`;
+
+        init();
+
+        async function init() {
+            setupScene();
+            NumericLock.init(); // Khởi tạo ổ khoá số
+            createAmbientBooks(50); // Tạo sách bay nền
+            await setupAI();
+            animate();
+        }
+
+        function setupScene() {
+            scene = new THREE.Scene(); 
+            const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 512; const ctx = canvas.getContext('2d');
+            const gradient = ctx.createRadialGradient(256, 256, 0, 256, 256, 360); 
+            gradient.addColorStop(0, '#240000'); 
+            gradient.addColorStop(0.5, '#0a0001'); 
+            gradient.addColorStop(1, '#000000');
+            ctx.fillStyle = gradient; ctx.fillRect(0, 0, 512, 512);
+            scene.background = new THREE.CanvasTexture(canvas);
+            
+            scene.fog = new THREE.FogExp2(0x0a0001, 0.01);
+
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100); 
+            camera.position.set(0, 10, 22); camera.lookAt(0, 4, 0);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); 
+            renderer.setSize(window.innerWidth, window.innerHeight); 
+            renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.SoftShadowMap;
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            document.body.appendChild(renderer.domElement);
+
+            const renderScene = new RenderPass(scene, camera); 
+            
+            const bloomPass = new UnrealBloomPass(
+                new THREE.Vector2(window.innerWidth, window.innerHeight), 
+                SCENE_CONFIG.fx.bloomStrength, 
+                SCENE_CONFIG.fx.bloomRadius, 
+                SCENE_CONFIG.fx.bloomThreshold
+            ); 
+            composer = new EffectComposer(renderer); composer.addPass(renderScene); composer.addPass(bloomPass);
+            
+            controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.enableZoom = false;
+
+            const ambient = new THREE.AmbientLight(0xffffff, 5); 
+            scene.add(ambient);
+
+            const mainLight = new THREE.PointLight(0xffaa00, 30, 60); 
+            mainLight.position.set(5, 12, 8); mainLight.castShadow = true; mainLight.shadow.bias = -0.0001; scene.add(mainLight);
+            
+            const fillLight = new THREE.PointLight(0x88ccff, 0, 50); 
+            fillLight.position.set(-8, 6, 5); scene.add(fillLight);
+            
+            createAmbientParticles(); prepareDecoyAssets(); createMysticBookInteractive(); 
+
+            window.addEventListener('resize', onWindowResize);
+            document.addEventListener('click', onDocumentClick);
+            document.addEventListener('touchend', onDocumentClick);
+        }
+
+        // --- HÀM TẠO SÁCH BAY (AMBIENT BOOKS) ---
+        function createAmbientBooks(count) {
+            const coverColors = [0x501010, 0x4a3c31, 0x2f3a2f, 0x3d0505]; 
+            const pageMat = new THREE.MeshStandardMaterial({ color: 0xfffcf5, roughness: 0.9 });
+            const goldMat = new THREE.MeshStandardMaterial({ 
+                color: 0xd4af37, metalness: 0.6, roughness: 0.3, 
+                emissive: 0xaa8800, emissiveIntensity: 0.1 
+            });
+
+            const leftWingGeo = new THREE.BoxGeometry(0.8, 1.2, 0.05);
+            const rightWingGeo = new THREE.BoxGeometry(0.8, 1.2, 0.05);
+            const spineGeo = new THREE.BoxGeometry(0.12, 1.22, 0.04);
+            const coverGeo = new THREE.BoxGeometry(0.82, 1.24, 0.03);
+            const detailGeo = new THREE.BoxGeometry(0.1, 0.1, 0.04);
+
+            for (let i = 0; i < count; i++) {
+                const group = new THREE.Group();
+                const randomColor = coverColors[Math.floor(Math.random() * coverColors.length)];
+                const coverMat = new THREE.MeshStandardMaterial({ color: randomColor, roughness: 0.7 });
+
+                const leftWing = new THREE.Mesh(leftWingGeo, pageMat);
+                leftWing.position.set(-0.4, 0, 0); leftWing.rotation.y = 0.4;
+                const rightWing = new THREE.Mesh(rightWingGeo, pageMat);
+                rightWing.position.set(0.4, 0, 0); rightWing.rotation.y = -0.4;
+                const spine = new THREE.Mesh(spineGeo, coverMat);
+                const coverL = new THREE.Mesh(coverGeo, coverMat);
+                coverL.position.set(-0.42, 0, -0.04); coverL.rotation.y = 0.4;
+                const coverR = new THREE.Mesh(coverGeo, coverMat);
+                coverR.position.set(0.42, 0, -0.04); coverR.rotation.y = -0.4;
+                const c1 = new THREE.Mesh(detailGeo, goldMat); c1.position.set(0.75, 0.55, -0.04); c1.rotation.y = -0.4;
+                const c2 = new THREE.Mesh(detailGeo, goldMat); c2.position.set(0.75, -0.55, -0.04); c2.rotation.y = -0.4;
+
+                group.add(leftWing, rightWing, spine, coverL, coverR, c1, c2);
+                const scale = 0.4 + Math.random() * 1.0; 
+                group.scale.set(scale, scale, scale);
+
+                const phi = Math.acos( -1 + ( 2 * i ) / count ); 
+                const theta = Math.sqrt( count * Math.PI ) * phi; 
+                const radius = 15 + Math.random() * 20;
+
+                group.userData = {
+                    radius: radius, angle: theta, phi: phi,
+                    orbitSpeed: 0.02 + Math.random() * 0.03,
+                    rotSpeed: { x: (Math.random()-0.5)*0.015, y: (Math.random()-0.5)*0.015 } 
+                };
+                scene.add(group);
+                floatingBooks.push(group);
+            }
+        }
+
+        function setupAI() {
+            // Xóa fallback timer nếu Three.js đã load thành công
+            if (window.__hideLoadingFallback) clearTimeout(window.__hideLoadingFallback);
+            const ls = document.getElementById('loading-screen');
+            if (ls) {
+                ls.style.opacity = 0;
+                setTimeout(() => { if (ls.parentNode) ls.parentNode.removeChild(ls); }, 1000);
+            }
+        }
+        
+        function stopSequenceAndReset() {
+            isSequenceRunning = false;
+            if (sequenceTimeout) clearTimeout(sequenceTimeout);
+            clearGallery();
+            
+            TRANSFORM_CONFIG.isZoomedIn = false;
+            currentPage = -1; 
+            if (frontCoverPivot) frontCoverPivot.userData.targetAngle = 0;
+            pagePivots.forEach(p => { p.targetAngle = 0; });
+            stopLyrics();
+        }
+
+        async function startAutoSequence() {
+            if (isSequenceRunning) return;
+            isSequenceRunning = true;
+            TRANSFORM_CONFIG.isZoomedIn = true; 
+            
+            await delay(1200);
+            
+            // 1. Mở bìa trước
+            currentPage = 0;
+            if (frontCoverPivot) frontCoverPivot.userData.targetAngle = frontCoverPivot.userData.openAngle;
+            await delay(1000);
+            
+            // 2. Lật trang 1
+            currentPage = 1;
+            pagePivots[0].targetAngle = pagePivots[0].openAngle;
+            await delay(800);
+            
+            // 3. Lật trang 2 (mở rộng sách ở chế độ xem đẹp nhất)
+            currentPage = 2;
+            pagePivots[1].targetAngle = pagePivots[1].openAngle;
+            await delay(1000);
+            
+            // 4. Sinh ra 15 ảnh polaroid bay xung quanh
+            spawnAllPolaroids();
+            
+            // 5. Hiển thị Popup Nhật Ký
+            showDiaryPopup();
+            
+            isSequenceRunning = false;
+        }
+
+        function spawnAllPolaroids() {
+            clearGallery(); isGalleryOpen = true;
+            const geometry = new THREE.BoxGeometry(2, 2.5, 0.05);
+            
+            let photoIndex = 0;
+            for (let c = 0; c < 3; c++) {
+                const storyData = STORIES[c];
+                for (let i = 0; i < 5; i++) {
+                    const imageBase = `${storyData.folder}/${i+1}`;
+                    const tex = createPhotoPolaroidTexture(imageBase);
+                    const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, metalness: 0.0 });
+                    const mesh = new THREE.Mesh(geometry, mat);
+                    mesh.position.set(SCENE_CONFIG.spawn.x, SCENE_CONFIG.spawn.y, SCENE_CONFIG.spawn.z);
+                    
+                    // Sắp xếp 15 ảnh theo dạng hình trụ bao quanh quyển sách
+                    const angle = (photoIndex / 15) * Math.PI * 2;
+                    const h = SCENE_CONFIG.hover;
+                    
+                    // Phân tầng độ cao theo từng chương để tạo chiều sâu
+                    const heightOffset = (c - 1) * 1.5; 
+                    const targetX = (Math.cos(angle) * (h.radius * 1.15)) + h.centerX;
+                    const targetY = h.height + heightOffset;
+                    const targetZ = Math.sin(angle) * (h.radius * 0.55) + h.centerZ;
+                    
+                    mesh.userData = { 
+                        isMainPhoto: true, 
+                        index: photoIndex, 
+                        baseTarget: new THREE.Vector3(targetX, targetY, targetZ), 
+                        floatPhase: Math.random() * 100, 
+                        isZoomed: false 
+                    };
+                    mesh.castShadow = true; 
+                    scene.add(mesh); 
+                    mainPolaroids.push(mesh);
+                    
+                    photoIndex++;
+                }
+            }
+            spawnDecoyStorm();
+            if (aiStatus) aiStatus.innerText = "🌸 Memories";
+        }
+
+        function showDiaryPopup() {
+            const overlay = document.getElementById('diary-overlay');
+            if (overlay) {
+                overlay.classList.add('active');
+                setTimeout(() => overlay.classList.add('visible'), 50);
+            }
+        }
+
+        function delay(ms) { return new Promise(resolve => { sequenceTimeout = setTimeout(resolve, ms); }); }
+
+        function onWindowResize() { 
+            camera.aspect = window.innerWidth / window.innerHeight; 
+            camera.updateProjectionMatrix(); 
+            renderer.setSize(window.innerWidth, window.innerHeight); 
+            composer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function onDocumentClick(event) {
+            if (NumericLock.isLocked) return; // Không click khi đang lock
+            if (event.target.closest('#lock-overlay') || event.target.closest('.lock-btn')) return; // Skip nếu click lock UI
+            if (event.target.closest('#pb-close') || event.target.closest('#pb-prev') || event.target.closest('#pb-next') || event.target.closest('#pb-img')) return;
+            if (event.target.closest('#letter-close') || event.target.closest('.letter-tab') || event.target.closest('#letter-viewer')) return;
+            if (event.target.closest('#diary-close') || event.target.closest('.diary-content') || event.target.closest('#diary-btn')) return;
+
+            const rect = renderer.domElement.getBoundingClientRect();
+            const clientX = event.clientX || (event.touches && event.touches[0].clientX);
+            const clientY = event.clientY || (event.touches && event.touches[0].clientY);
+            
+            mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+            
+            raycaster.setFromCamera(mouse, camera);
+            
+            // 1. Raycast tương tác phóng to/thu nhỏ ảnh polaroid
+            if (mainPolaroids.length > 0) {
+                const intersectsPhotos = raycaster.intersectObjects(mainPolaroids);
+                if (intersectsPhotos.length > 0) {
+                    const clickedPhoto = intersectsPhotos[0].object;
+                    const wasZoomed = clickedPhoto.userData.isZoomed;
+                    mainPolaroids.forEach(p => p.userData.isZoomed = false);
+                    clickedPhoto.userData.isZoomed = !wasZoomed;
+                    return; // Ngăn không lật trang khi click vào ảnh
+                } else {
+                    mainPolaroids.forEach(p => p.userData.isZoomed = false);
+                }
+            }
+
+            // 2. Raycast lật trang sách khi click vào sách
+            if (bookWrapper) {
+                const bookObjects = [];
+                bookWrapper.traverse((obj) => {
+                    if (obj.userData && obj.userData.isPage) bookObjects.push(obj);
+                });
+                
+                const intersects = raycaster.intersectObjects(bookObjects);
+                if (intersects.length > 0) {
+                    flipPage();
+                }
+            }
+        }
+        function toRoman(num) { const romans = ["I", "II", "III", "IV", "V", "VI"]; return romans[num - 1] || num; }
+
+        function playLyrics(rawString) {
+            stopLyrics(); if (!rawString) return;
+            const lines = rawString.split(',').map(s => s.trim()).filter(s => s.length > 0); if (lines.length === 0) return;
+            let index = 0;
+            const showLine = () => {
+                if (index >= lines.length) { currentSubtitleEl.style.opacity = 0; return; }
+                currentSubtitleEl.innerText = lines[index]; currentSubtitleEl.style.opacity = 1;
+                const duration = 1200 + lines[index].length * 30; 
+                setTimeout(() => { if (isGalleryOpen) currentSubtitleEl.style.opacity = 0; }, duration - 400);
+                index++; lyricsInterval = setTimeout(showLine, duration);
+            };
+            showLine();
+        }
+        function stopLyrics() { if (lyricsInterval) clearTimeout(lyricsInterval); currentSubtitleEl.style.opacity = 0; setTimeout(() => { currentSubtitleEl.innerText = ""; }, 1000); }
+
+        function createAmbientParticles() {
+            const particleCount = 350; const geometry = new THREE.BufferGeometry(); 
+            const positions = []; const speeds = []; const phases = []; const colors = [];
+            const colorPalette = [new THREE.Color('#ffdd99'), new THREE.Color('#ffb3b3'), new THREE.Color('#ffffff')];
+            for (let i = 0; i < particleCount; i++) {
+                positions.push((Math.random() - 0.5) * 50); positions.push(Math.random() * 25); positions.push((Math.random() - 0.5) * 50); 
+                speeds.push(Math.random() * 0.03); phases.push(Math.random() * Math.PI * 2);
+                const col = colorPalette[Math.floor(Math.random() * colorPalette.length)]; colors.push(col.r, col.g, col.b);
+            }
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3)); geometry.setAttribute('speed', new THREE.Float32BufferAttribute(speeds, 1)); geometry.setAttribute('phase', new THREE.Float32BufferAttribute(phases, 1)); geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+            const material = new THREE.PointsMaterial({ vertexColors: true, size: 0.25, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, map: createCircleTexture(), depthWrite: false }); 
+            ambientParticles = new THREE.Points(geometry, material); scene.add(ambientParticles);
+        }
+
+        function createCircleTexture() { const canvas = document.createElement('canvas'); canvas.width = 32; canvas.height = 32; const ctx = canvas.getContext('2d'); const grad = ctx.createRadialGradient(16,16,0,16,16,16); grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = grad; ctx.fillRect(0,0,32,32); return new THREE.CanvasTexture(canvas); }
+        
+        function loadCoverTexture(url, fallbackColor) {
+            const textureLoader = new THREE.TextureLoader();
+            return textureLoader.load(url, (tex) => { tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); }, undefined, (err) => {
+                const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 728; const ctx = canvas.getContext('2d');
+                ctx.fillStyle = fallbackColor; ctx.fillRect(0,0,512,728); ctx.fillStyle = "#ebd"; ctx.font = "30px Arial"; ctx.textAlign="center"; ctx.fillText("Missing Cover", 256, 360);
+                return new THREE.CanvasTexture(canvas);
+            });
+        }
+
+        function createPhotoPolaroidTexture(imageBase) {
+            const scale = 4; const w = 256 * scale; const h = 320 * scale;
+            const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+            const drawFrame = () => {
+                ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = "#f0f0f0"; ctx.fillRect(5 * scale, 5 * scale, w - 10 * scale, h - 10 * scale);
+                ctx.fillStyle = "#fff"; ctx.fillRect(10 * scale, 10 * scale, w - 20 * scale, h - 20 * scale);
+            };
+            drawFrame();
+            ctx.fillStyle = "#1a1a1a"; ctx.fillRect(20 * scale, 20 * scale, w - 40 * scale, w - 40 * scale);
+            const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.minFilter = THREE.LinearMipmapLinearFilter; texture.magFilter = THREE.LinearFilter; texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            if (imageBase) {
+                const possibleUrls = [`${imageBase}.png`, `${imageBase}.jpg`, `${imageBase}.webp`];
+                let nextUrlIndex = 0;
+                const tryLoad = () => {
+                    if (nextUrlIndex >= possibleUrls.length) { return; }
+                    const url = possibleUrls[nextUrlIndex++];
+                    const img = new Image(); img.src = url;
+                    img.onload = () => {
+                        drawFrame();
+                        ctx.drawImage(img, 20 * scale, 20 * scale, w - 40 * scale, w - 40 * scale);
+                        texture.needsUpdate = true;
+                    };
+                    img.onerror = tryLoad;
+                };
+                tryLoad();
+            }
+            return texture;
+        }
+
+        function createEmptyPolaroidTexture() { const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 320; const ctx = canvas.getContext('2d'); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 256, 320); ctx.fillStyle = "#111"; ctx.fillRect(20, 20, 216, 216); const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; return tex; }
+        function prepareDecoyAssets() { const emptyTex = createEmptyPolaroidTexture(); sharedDecoyGeo = new THREE.BoxGeometry(1.5, 1.8, 0.02); sharedDecoyMat = new THREE.MeshBasicMaterial({ map: emptyTex, transparent: true, opacity: 1.0, color: 0xFFFFFF }); }
+
+        function spawnDecoyStorm() {
+            const spawnPos = new THREE.Vector3(SCENE_CONFIG.spawn.x, SCENE_CONFIG.spawn.y, SCENE_CONFIG.spawn.z);
+            for (let i = 0; i < SCENE_CONFIG.fx.stormCount; i++) { 
+                const mesh = new THREE.Mesh(sharedDecoyGeo, sharedDecoyMat.clone()); mesh.position.copy(spawnPos);
+                const theta = Math.random() * Math.PI * 2; const phi = Math.random() * SCENE_CONFIG.fx.stormSpreadRad; 
+                const direction = new THREE.Vector3(Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta)).normalize();
+                const speed = SCENE_CONFIG.fx.stormSpeedBase + Math.random() * 0.05; 
+                mesh.userData = { velocity: direction.multiplyScalar(speed), rotVel: new THREE.Vector3((Math.random()-0.5)*0.05, (Math.random()-0.5)*0.05, (Math.random()-0.5)*0.05), decay: (0.003 + Math.random() * 0.005) / 1.0 };
+                mesh.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, Math.random()*Math.PI); scene.add(mesh); decoyPolaroids.push(mesh);
+            }
+        }
+
+        function spawnMainGallery(storyIndex) {
+            clearGallery(); isGalleryOpen = true; 
+            const storyData = STORIES[storyIndex] || STORIES[0]; 
+            const geometry = new THREE.BoxGeometry(2, 2.5, 0.05);
+            playLyrics(storyData.lyricsRaw);
+            for (let i = 0; i < 5; i++) {
+                const imageBase = `${storyData.folder}/${i+1}`;
+                const tex = createPhotoPolaroidTexture(imageBase);
+                const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, metalness: 0.0 });
+                const mesh = new THREE.Mesh(geometry, mat);
+                mesh.position.set(SCENE_CONFIG.spawn.x, SCENE_CONFIG.spawn.y, SCENE_CONFIG.spawn.z);
+                
+                const angle = -Math.PI + (i * (Math.PI / 4)); const h = SCENE_CONFIG.hover;
+                const targetX = (Math.cos(angle) * h.radius) + h.centerX; 
+                const targetY = h.height;
+                const targetZ = Math.sin(angle) * (h.radius * 0.4) + h.centerZ;
+                
+                mesh.userData = { isMainPhoto: true, index: i, baseTarget: new THREE.Vector3(targetX, targetY, targetZ), floatPhase: Math.random() * 100, isZoomed: false };
+                mesh.castShadow = true; scene.add(mesh); mainPolaroids.push(mesh);
+            }
+            spawnDecoyStorm();
+        }
+
+        function clearGallery() { 
+            mainPolaroids.forEach(m => { scene.remove(m); if(m.geometry) m.geometry.dispose(); if(m.material) m.material.dispose(); if(m.material.map) m.material.map.dispose(); }); 
+            mainPolaroids = []; isGalleryOpen = false; zoomIndex = -1; stopLyrics(); 
+        }
+
+        function createPageContentTexture(isFront, index, storyData) {
+            const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 1456; const ctx = canvas.getContext('2d');
+            const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            const drawBase = () => { ctx.fillStyle = "#fffcf5"; ctx.fillRect(0,0,1024,1456); ctx.strokeStyle = "#ffcc00"; ctx.lineWidth = 16; ctx.strokeRect(30, 30, 964, 1396); };
+            drawBase();
+            if (isFront) {
+                ctx.fillStyle = "#3d0000"; ctx.strokeStyle = "rgba(61, 0, 0, 0.1)"; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.arc(512, 728, 300, 0, Math.PI*2); ctx.stroke();
+                ctx.font = "bold 280px 'Playfair Display', serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                ctx.fillText(toRoman(index + 1), 512, 728);
+                ctx.font = "bold 70px 'Playfair Display', serif"; 
+                const title = (STORIES[index] && STORIES[index].title) ? STORIES[index].title : "Chapter " + (index+1);
+                ctx.fillText(title, 512, 1050);
+            } else if (storyData && storyData.lyricsRaw) {
+                ctx.fillStyle = "#4a1a2a";
+                ctx.font = "bold 48px 'Playfair Display', serif";
+                ctx.textAlign = "left";
+                ctx.textBaseline = "top";
+                const margin = 80;
+                const maxWidth = canvas.width - margin * 2;
+                const startY = 120;
+                ctx.fillText(`Thân gửi ${storyData.title === 'Yêu Xa' ? 'Na' : 'Na'},`, margin, startY);
+
+                const textLines = storyData.lyricsRaw
+                    .split('\n')
+                    .map(line => line.trim())
+                    .flatMap(line => wrapText(ctx, line, maxWidth));
+
+                let y = startY + 80;
+                ctx.font = "24px 'Playfair Display', serif";
+                ctx.fillStyle = "#3d0000";
+                for (const line of textLines) {
+                    ctx.fillText(line, margin, y);
+                    y += 42;
+                    if (y > canvas.height - 180) break;
+                }
+
+                ctx.font = "italic 34px 'Playfair Display', serif";
+                ctx.fillText("Thương, Bin", margin, Math.min(y + 40, canvas.height - 120));
+            }
+            texture.needsUpdate = true; return texture;
+
+            function wrapText(ctx, text, maxWidth) {
+                if (!text) return [''];
+                const words = text.split(' ');
+                const lines = [];
+                let currentLine = words[0] || '';
+                for (let i = 1; i < words.length; i++) {
+                    const word = words[i];
+                    const width = ctx.measureText(currentLine + ' ' + word).width;
+                    if (width < maxWidth) {
+                        currentLine += ' ' + word;
+                    } else {
+                        lines.push(currentLine);
+                        currentLine = word;
+                    }
+                }
+                if (currentLine) lines.push(currentLine);
+                return lines;
+            }
+        }
+
+        function createPageEdgeTexture() {
+            const canvas = document.createElement('canvas'); canvas.width = 64; canvas.height = 512; const ctx = canvas.getContext('2d');
+            ctx.fillStyle = "#f0d090"; ctx.fillRect(0,0,64,512); for(let i=0; i<512; i+=1) { ctx.fillStyle = Math.random() > 0.6 ? "rgba(100,70,20,0.3)" : "rgba(0,0,0,0)"; ctx.fillRect(0, i, 64, 1); }
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        function createMysticBookInteractive() {
+            bookWrapper = new THREE.Group(); scene.add(bookWrapper); bookGroup = new THREE.Group();
+            bookWrapper.userData = { targetHandRotY: 0, targetHandRotX: 0 }; 
+
+            const spineTexture = new THREE.MeshStandardMaterial({ color: COVER_URLS.spineColor, roughness: 0.5 });
+            const frontTex = loadCoverTexture(COVER_URLS.front, COVER_URLS.spineColor); const frontMat = new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.3 });
+            const backTex = loadCoverTexture(COVER_URLS.back, COVER_URLS.spineColor); const backMat = new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.3 });
+            
+            const edgeTexture = createPageEdgeTexture(); 
+            const pageMat = new THREE.MeshStandardMaterial({ map: edgeTexture, color: 0xffffff, emissive: 0x443311, emissiveIntensity: 0.1 });
+            const paperWhite = new THREE.MeshStandardMaterial({ color: "#fffcf5", emissive: "#ffddaa", emissiveIntensity: 0.3 });
+
+            let currentHeight = 0; const coverThickness = 0.2;
+            const backCover = new THREE.Mesh(new THREE.BoxGeometry(BOOK_DIMS.width, BOOK_DIMS.height, coverThickness), [ spineTexture, spineTexture, spineTexture, spineTexture, spineTexture, backMat ]);
+            backCover.position.set(BOOK_DIMS.width/2, 0, 0); backCover.castShadow = true; bookGroup.add(backCover);
+            currentHeight += coverThickness / 2 + BOOK_DIMS.gap;
+            const blockHeight = BOOK_DIMS.depth - (coverThickness * 2) - (BOOK_DIMS.pageCount * BOOK_DIMS.pageThickness) - BOOK_DIMS.gap;
+            const pageBlock = new THREE.Mesh(new THREE.BoxGeometry(BOOK_DIMS.width - 0.5, BOOK_DIMS.height - 0.5, blockHeight), [ pageMat, paperWhite, pageMat, pageMat, paperWhite, paperWhite ]);
+            pageBlock.position.set((BOOK_DIMS.width - 0.5) / 2 + 0.25, 0, currentHeight + blockHeight / 2); pageBlock.castShadow = true; bookGroup.add(pageBlock);
+            currentHeight += blockHeight; const pGeo = new THREE.PlaneGeometry(BOOK_DIMS.width - 0.6, BOOK_DIMS.height - 0.6, 20, 20); 
+            for(let i=0; i<BOOK_DIMS.pageCount; i++) {
+                const pPivot = new THREE.Group(); const zOffset = (BOOK_DIMS.pageCount - 1 - i) * BOOK_DIMS.pageThickness; pPivot.position.set(0, 0, currentHeight + zOffset + BOOK_DIMS.pageThickness/2);
+                const texFront = createPageContentTexture(true, i, null); const texBack = createPageContentTexture(false, i, STORIES[i]);
+                const pShaderMat = new THREE.ShaderMaterial({ vertexShader: pageVertexShader, fragmentShader: pageFragmentShader, uniforms: { uAngle: { value: 0 }, mapFront: { value: texFront }, mapBack: { value: texBack }, uBrightness: { value: 1.5 } }, side: THREE.DoubleSide });
+                const pMesh = new THREE.Mesh(pGeo, pShaderMat); pMesh.position.set((BOOK_DIMS.width - 0.6)/2 + 0.3, 0, 0); pMesh.castShadow = true; pMesh.receiveShadow = true; pMesh.userData = { isPage: true, storyIndex: i };
+                pPivot.add(pMesh); bookGroup.add(pPivot); pagePivots.push({ group: pPivot, mesh: pMesh, targetAngle: 0, currentAngle: 0, openAngle: -Math.PI * 0.85 + (i * 0.05) });
+            }
+            currentHeight += (BOOK_DIMS.pageCount * BOOK_DIMS.pageThickness); frontCoverPivot = new THREE.Group(); frontCoverPivot.position.set(0, 0, currentHeight + coverThickness/2);
+            const frontMesh = new THREE.Mesh(new THREE.BoxGeometry(BOOK_DIMS.width, BOOK_DIMS.height, coverThickness), [ spineTexture, spineTexture, spineTexture, spineTexture, frontMat, spineTexture ]);
+            frontMesh.position.set(BOOK_DIMS.width/2, 0, 0); frontMesh.castShadow = true; frontCoverPivot.add(frontMesh); bookGroup.add(frontCoverPivot);
+            frontCoverPivot.userData = { targetAngle: 0, currentAngle: 0, openAngle: -Math.PI * 0.95 };
+            const spine = new THREE.Mesh(new THREE.BoxGeometry(0.4, BOOK_DIMS.height+0.2, BOOK_DIMS.depth), spineTexture); spine.position.set(0, 0, BOOK_DIMS.depth/2 - coverThickness/2); bookGroup.add(spine);
+            bookGroup.rotation.x = -Math.PI / 2; bookGroup.rotation.z = -Math.PI / 2; bookWrapper.add(bookGroup);
+        }
+
+        function flipPage() {
+            if (currentPage < BOOK_DIMS.pageCount) currentPage++; else currentPage = -1;
+            if (frontCoverPivot) frontCoverPivot.userData.targetAngle = currentPage >= 0 ? frontCoverPivot.userData.openAngle : 0;
+            pagePivots.forEach((p, i) => { p.targetAngle = currentPage >= (i + 1) ? p.openAngle : 0; });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const time = Date.now() * 0.001;
+
+            // --- AMBIENT BOOKS ANIMATION ---
+            floatingBooks.forEach((book) => {
+                const u = book.userData;
+                const currentAngle = u.angle + time * u.orbitSpeed;
+                const rXZ = u.radius * Math.sin(u.phi); 
+                book.position.x = rXZ * Math.cos(currentAngle);
+                book.position.z = rXZ * Math.sin(currentAngle);
+                book.position.y = u.radius * Math.cos(u.phi) + Math.sin(time * 0.5) * 0.5; 
+                book.rotation.x += u.rotSpeed.x;
+                book.rotation.y += u.rotSpeed.y;
+            });
+
+            if (bookWrapper) {
+                const targetState = TRANSFORM_CONFIG.isZoomedIn ? TRANSFORM_CONFIG.zoomIn : TRANSFORM_CONFIG.zoomOut;
+                
+                bookWrapper.position.lerp(new THREE.Vector3(targetState.x, targetState.y, targetState.z), 0.05);
+                
+                const s = THREE.MathUtils.lerp(bookWrapper.scale.x, targetState.scale, 0.05);
+                bookWrapper.scale.set(s,s,s);
+
+                const handRotY = bookWrapper.userData.targetHandRotY || 0;
+                let targetRotX = bookWrapper.userData.targetHandRotX || 0;
+                
+                // Chỉ xoay sách khi ĐÃ MỞ KHOÁ (NumericLock.isLocked = false)
+                if (!TRANSFORM_CONFIG.isZoomedIn && TRANSFORM_CONFIG.autoRotateSpeed > 0) {
+                    bookWrapper.rotation.y += TRANSFORM_CONFIG.autoRotateSpeed * 0.01;
+                } else if (!NumericLock.isLocked) {
+                    bookWrapper.rotation.y = THREE.MathUtils.lerp(bookWrapper.rotation.y, handRotY, 0.1);
+                }
+                
+                if(!NumericLock.isLocked) {
+                    bookWrapper.rotation.x = THREE.MathUtils.lerp(bookWrapper.rotation.x, targetRotX, 0.1);
+                }
+                
+                bookWrapper.position.y += Math.sin(time) * 0.002;
+            }
+
+            if (frontCoverPivot) { const p = frontCoverPivot.userData; p.currentAngle += (p.targetAngle - p.currentAngle) * 0.1; frontCoverPivot.rotation.y = p.currentAngle; }
+            pagePivots.forEach(p => { p.currentAngle += (p.targetAngle - p.currentAngle) * 0.1; p.group.rotation.y = p.currentAngle; });
+            
+            if(ambientParticles) {
+                const positions = ambientParticles.geometry.attributes.position.array;
+                const speeds = ambientParticles.geometry.attributes.speed.array;
+                for(let i=0; i<350; i++) {
+                    positions[i*3 + 1] += speeds[i];
+                    if (positions[i*3 + 1] > 20) positions[i*3 + 1] = -5;
+                }
+                ambientParticles.geometry.attributes.position.needsUpdate = true;
+
+                if (bookWrapper) {
+                    const targetRotY = bookWrapper.userData.targetHandRotY || 0;
+                    const targetRotX = bookWrapper.userData.targetHandRotX || 0;
+                    ambientParticles.rotation.y = THREE.MathUtils.lerp(ambientParticles.rotation.y, targetRotY * 0.5, 0.05);
+                    ambientParticles.rotation.x = THREE.MathUtils.lerp(ambientParticles.rotation.x, targetRotX * 0.3, 0.05);
+                } else {
+                    ambientParticles.rotation.y += 0.001;
+                }
+            }
+
+            for (let i = decoyPolaroids.length - 1; i >= 0; i--) { const p = decoyPolaroids[i]; p.position.add(p.userData.velocity); p.rotation.x += p.userData.rotVel.x; p.rotation.y += p.userData.rotVel.y; p.rotation.z += p.userData.rotVel.z; if(p.material.opacity > 0) p.material.opacity -= p.userData.decay; if (p.material.opacity <= 0 || p.position.y > 20) { scene.remove(p); decoyPolaroids.splice(i, 1); } }
+            
+            mainPolaroids.forEach((p) => {
+                if (p.userData.isZoomed) { 
+                    const cameraDir = new THREE.Vector3(); camera.getWorldDirection(cameraDir); 
+                    const targetZoomPos = new THREE.Vector3().copy(camera.position).add(cameraDir.multiplyScalar(6)); 
+                    p.position.lerp(targetZoomPos, 0.08); 
+                    p.lookAt(camera.position); 
+                } 
+                else { 
+                    const base = p.userData.baseTarget; 
+                    const floatY = Math.sin(time * 2 + p.userData.floatPhase) * 0.2; 
+                    p.position.lerp(new THREE.Vector3(base.x, base.y + floatY, base.z), 0.05); 
+                    p.rotation.y += 0.02; 
+                }
+            });
+
+            composer.render();
+        }
+
+        // ==========================================
+        // 🎵 NHẠC NỀN
+        // ==========================================
+        const bgMusic = document.getElementById('bgMusic');
+        let isMusicPlaying = false;
+        const musicBtnEl = document.getElementById('music-btn');
+
+        function startMusic() {
+            if (!bgMusic) return;
+            bgMusic.volume = 0.38;
+            bgMusic.play().catch(() => {});
+            isMusicPlaying = true;
+            musicBtnEl.textContent = '🎵';
+            musicBtnEl.style.display = 'flex';
+            document.getElementById('letter-btn').style.display = 'flex';
+            document.getElementById('diary-btn').style.display = 'flex';
+        }
+
+        musicBtnEl.addEventListener('click', () => {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                isMusicPlaying = false;
+                musicBtnEl.textContent = '🔇';
+            } else {
+                bgMusic.play().catch(() => {});
+                isMusicPlaying = true;
+                musicBtnEl.textContent = '🎵';
+            }
+        });
+
+        // ==========================================
+        // 📸 PHOTOBOOTH SLIDESHOW
+        // ==========================================
+        const ALL_PHOTOS = [];
+        (() => {
+            const captions = ['💕 Yêu Xa', '💝 Gặp Gỡ', '💖 Mãi Yêu'];
+            for (let c = 1; c <= 3; c++) {
+                for (let p = 1; p <= 5; p++) {
+                    ALL_PHOTOS.push({ folder: `chuong${c}`, index: p, caption: captions[c-1] });
+                }
+            }
+        })();
+
+        let pbCurrentIndex = 0;
+        let pbAutoTimer = null;
+
+        function showPhotoboothSlideshow() {
+            const overlay = document.getElementById('photobooth-overlay');
+            overlay.classList.add('active');
+            setTimeout(() => overlay.classList.add('visible'), 60);
+            spawnFloatingHearts();
+            pbCurrentIndex = 0;
+            showPbPhoto(0);
+            pbAutoTimer = setInterval(() => {
+                pbCurrentIndex = (pbCurrentIndex + 1) % ALL_PHOTOS.length;
+                showPbPhoto(pbCurrentIndex);
+            }, 4200);
+        }
+
+        function showPbPhoto(idx) {
+            const photo = ALL_PHOTOS[idx];
+            const img = document.getElementById('pb-img');
+            const frame = document.getElementById('pb-frame');
+            img.style.opacity = '0';
+            setTimeout(() => {
+                const exts = ['webp', 'jpg', 'png', 'jpeg'];
+                let ei = 0;
+                const tryLoad = () => {
+                    if (ei >= exts.length) return;
+                    img.src = `${photo.folder}/${photo.index}.${exts[ei++]}`;
+                };
+                img.onerror = tryLoad;
+                img.onload = () => { img.style.opacity = '1'; };
+                tryLoad();
+                document.getElementById('pb-caption').textContent = photo.caption;
+                document.getElementById('pb-counter').textContent = `${idx + 1} / ${ALL_PHOTOS.length}`;
+                const rot = (Math.random() - 0.5) * 7;
+                frame.style.transform = `rotate(${rot}deg)`;
+            }, 320);
+        }
+
+        function spawnFloatingHearts() {
+            const container = document.getElementById('pb-hearts');
+            container.innerHTML = '';
+            const hearts = ['❤️','💕','💖','💗','💝','🌸','✨','🫶'];
+            for (let i = 0; i < 20; i++) {
+                const h = document.createElement('div');
+                h.className = 'pb-heart';
+                h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                h.style.left = Math.random() * 100 + '%';
+                h.style.animationDelay = (Math.random() * 5) + 's';
+                h.style.animationDuration = (3 + Math.random() * 4) + 's';
+                h.style.fontSize = (13 + Math.random() * 20) + 'px';
+                container.appendChild(h);
+            }
+        }
+
+        document.getElementById('pb-close').addEventListener('click', () => {
+            const overlay = document.getElementById('photobooth-overlay');
+            overlay.classList.remove('visible');
+            clearInterval(pbAutoTimer);
+            setTimeout(() => overlay.classList.remove('active'), 1200);
+        });
+        document.getElementById('pb-prev').addEventListener('click', () => {
+            clearInterval(pbAutoTimer);
+            pbCurrentIndex = (pbCurrentIndex - 1 + ALL_PHOTOS.length) % ALL_PHOTOS.length;
+            showPbPhoto(pbCurrentIndex);
+        });
+        document.getElementById('pb-next').addEventListener('click', () => {
+            clearInterval(pbAutoTimer);
+            pbCurrentIndex = (pbCurrentIndex + 1) % ALL_PHOTOS.length;
+            showPbPhoto(pbCurrentIndex);
+        });
+
+        // ==========================================
+        // 💌 HỘP THƯ TÌNH
+        // ==========================================
+        document.getElementById('letter-btn').addEventListener('click', () => {
+            const overlay = document.getElementById('letter-overlay');
+            overlay.classList.add('active');
+            setTimeout(() => overlay.classList.add('visible'), 50);
+            showLetter('mine');
+            document.getElementById('tab-mine').classList.add('active');
+            document.getElementById('tab-hers').classList.remove('active');
+        });
+        document.getElementById('letter-close').addEventListener('click', () => {
+            const overlay = document.getElementById('letter-overlay');
+            overlay.classList.remove('visible');
+            setTimeout(() => overlay.classList.remove('active'), 500);
+        });
+        document.getElementById('tab-mine').addEventListener('click', (e) => {
+            document.querySelectorAll('.letter-tab').forEach(t => t.classList.remove('active'));
+            e.currentTarget.classList.add('active');
+            showLetter('mine');
+        });
+        document.getElementById('tab-hers').addEventListener('click', (e) => {
+            document.querySelectorAll('.letter-tab').forEach(t => t.classList.remove('active'));
+            e.currentTarget.classList.add('active');
+            showLetter('hers');
+        });
+
+        function showLetter(who) {
+            const viewer = document.getElementById('letter-viewer');
+            viewer.innerHTML = '';
+            
+            const envelopeSrc = who === 'mine' ? 'letters/envelope2.png' : 'letters/envelope1.png';
+            const letterSrc = who === 'mine' ? 'letters/letter2.png' : 'letters/letter1.png';
+
+            const envImg = document.createElement('img');
+            envImg.style.opacity = '0';
+            envImg.style.transition = 'opacity 0.5s ease, transform 0.3s ease';
+            envImg.style.cursor = 'pointer';
+            envImg.title = 'Nhấn để mở thư';
+            envImg.onload = () => { envImg.style.opacity = '1'; };
+            envImg.src = envelopeSrc;
+            
+            const guideText = document.createElement('div');
+            guideText.innerHTML = '<i>(Nhấn vào phong bì để mở thư)</i>';
+            guideText.style.color = '#a04070';
+            guideText.style.marginTop = '15px';
+            guideText.style.fontSize = '15px';
+            guideText.style.transition = 'opacity 0.3s ease';
+
+            viewer.style.width = 'min(480px, 90vw)';
+            
+            envImg.onclick = () => {
+                envImg.style.opacity = '0';
+                guideText.style.opacity = '0';
+                envImg.style.transform = 'scale(1.1)'; // Hiệu ứng phóng to nhẹ trước khi mở
+                setTimeout(() => {
+                    viewer.innerHTML = '';
+                    
+                    // Phóng to kích thước container thư
+                    viewer.style.width = 'min(800px, 95vw)'; 
+                    
+                    const letterImg = document.createElement('img');
+                    letterImg.style.opacity = '0';
+                    letterImg.style.transition = 'opacity 0.8s ease, transform 0.3s ease';
+                    letterImg.style.transform = 'scale(0.8)';
+                    letterImg.style.transformOrigin = 'top center';
+                    
+                    let isZoomed = false;
+                    letterImg.style.cursor = 'zoom-in';
+                    letterImg.onclick = () => {
+                        isZoomed = !isZoomed;
+                        if(isZoomed) {
+                            letterImg.style.transform = 'scale(1.3)';
+                            letterImg.style.cursor = 'zoom-out';
+                        } else {
+                            letterImg.style.transform = 'scale(1)';
+                            letterImg.style.cursor = 'zoom-in';
+                        }
+                    };
+                    
+                    letterImg.onload = () => { 
+                        letterImg.style.opacity = '1'; 
+                        letterImg.style.transform = 'scale(1)';
+                    };
+                    letterImg.src = letterSrc;
+                    
+                    const guideText2 = document.createElement('div');
+                    guideText2.innerHTML = '<i>(Nhấn vào thư để phóng to/thu nhỏ)</i>';
+                    guideText2.style.color = '#a04070';
+                    guideText2.style.marginTop = '15px';
+                    guideText2.style.fontSize = '14px';
+                    
+                    viewer.appendChild(letterImg);
+                    viewer.appendChild(guideText2);
+                }, 500);
+            };
+
+            envImg.onerror = () => {
+                viewer.innerHTML = '';
+                const ph = document.createElement('div');
+                ph.className = 'letter-placeholder';
+                ph.innerHTML = '📬 Chưa có ảnh phong bì hoặc thư<br><small>Đặt file phong bì và thư vào thư mục letters/</small>';
+                viewer.appendChild(ph);
+            };
+
+            viewer.appendChild(envImg);
+            viewer.appendChild(guideText);
+        }
+
+        // ==========================================
+        // 📖 NHẬT KÝ 3 CHƯƠNG
+        // ==========================================
+        document.getElementById('diary-btn').addEventListener('click', () => {
+            showDiaryPopup();
+        });
+
+        document.getElementById('diary-close').addEventListener('click', () => {
+            const overlay = document.getElementById('diary-overlay');
+            if (overlay) {
+                overlay.classList.remove('visible');
+                setTimeout(() => {
+                    overlay.classList.remove('active');
+                    // Tự động mở Photobooth Slideshow sau khi đóng Nhật ký lần đầu tiên!
+                    if (!window.__hasShownSlideshow) {
+                        window.__hasShownSlideshow = true;
+                        showPhotoboothSlideshow();
+                    }
+                }, 800);
+            }
+        });
+
+    </script>
+
+    <!-- Audio nhạc nền -->
+    <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+
+    <!-- Nút bật/tắt nhạc -->
+    <button id="music-btn" title="Bật/Tắt nhạc">🎵</button>
+
+    <!-- Nút xem thư -->
+    <button id="letter-btn" title="Xem thư tình">💌</button>
+
+    <!-- Nút xem nhật ký -->
+    <button id="diary-btn" title="Xem nhật ký">📖</button>
+
+    <!-- Photobooth Slideshow Overlay -->
+    <div id="photobooth-overlay">
+        <div class="pb-hearts" id="pb-hearts"></div>
+        <button id="pb-close">✕</button>
+        <div class="pb-title">✨ Khoảnh Khắc Của Chúng Mình ✨</div>
+        <div class="pb-photo-frame" id="pb-frame">
+            <img id="pb-img" src="" alt="Photo" style="opacity:0">
+            <div class="pb-photo-caption" id="pb-caption">💕</div>
+        </div>
+        <div class="pb-counter" id="pb-counter">1 / 15</div>
+        <div class="pb-nav">
+            <button id="pb-prev">← Trước</button>
+            <button id="pb-next">Sau →</button>
+        </div>
+    </div>
+
+    <!-- Letter / Thư Tình Overlay -->
+    <div id="letter-overlay">
+        <button id="letter-close">✕</button>
+        <div class="letter-title">💌 Những Bức Thư Của Chúng Mình</div>
+        <div class="letter-tabs">
+            <button class="letter-tab active" id="tab-mine">Thư của anh</button>
+            <button class="letter-tab" id="tab-hers">Thư của em</button>
+        </div>
+        <div class="letter-viewer" id="letter-viewer"></div>
+    </div>
+
+    <!-- Diary / Nhật Ký 3 Chương Overlay -->
+    <div id="diary-overlay">
+        <button id="diary-close">✕</button>
+        <div class="diary-paper">
+            <div class="diary-header">📖 Nhật Ký Tình Yêu</div>
+            <div class="diary-content">
+                <div class="diary-chapter">
+                    <div class="chapter-title">Chương 1: Những Khoảng Cách Chạm Nhau Qua Màn Hình</div>
+                    <div class="chapter-text">Khởi đầu của chúng mình là những ngày yêu xa, khi thế giới thu bé lại chỉ bằng một màn hình điện thoại. Yêu xa, cái cảm giác muốn gặp nhau đến phát điên cứ âm ỉ, day dứt. Những đêm dài đằng đẵng, tụi mình chẳng ai bảo ai, cứ thế gọi nhau qua cuộc call video. Có những đêm thao thức đến 3-4 giờ sáng, nghe tiếng đối phương thủ thỉ về mọi thứ trên đời, rồi cứ thế lặng nhìn nhau qua màn hình mà chẳng ai nỡ tắt máy, chỉ sợ rằng nếu ngắt kết nối, khoảng cách lại kéo dài thêm ngàn dặm.</div>
+                </div>
+                <div class="chapter-divider">❦</div>
+                <div class="diary-chapter">
+                    <div class="chapter-title">Chương 2: Lần Đầu Chạm Mặt – 100km Và Những Nhịp Tim Lỗi Nhịp</div>
+                    <div class="chapter-text">Cả anh và em đều ghét cái sự chia cách của yêu xa. Và rồi, anh quyết định thực hiện chuyến hành trình hơn 100km để được đứng trước mặt em. Anh nhớ như in cảm giác hồi hộp đến run người, lần đầu tiên được thấy em ngoài đời thực chứ không phải qua màn hình.</div>
+                    <div class="chapter-text" style="margin-top: 10px;">Anh mang đến cho em bó hoa mà anh đã cất công lựa chọn qua hơn 5 tiệm, chỉ vì muốn chọn những đóa hoa đẹp nhất, xứng đáng nhất với người con gái anh thương. Còn em, món quà em dành cho anh là chiếc áo polo – món quà mà anh cảm nhận rõ rệt sự tâm huyết, tỉ mỉ và kỹ càng trong từng lựa chọn của em. Đó không chỉ là trang phục, đó là sự quan tâm thấu đáo mà em gói ghém dành riêng cho anh.</div>
+                </div>
+                <div class="chapter-divider">❦</div>
+                <div class="diary-chapter">
+                    <div class="chapter-title">Chương 3: Cơn Mưa Định Mệnh Và Lời Hứa Bất Tận</div>
+                    <div class="chapter-text">Ngày hôm đó, mình cùng nhau ghi lại những khoảnh khắc hạnh phúc tại PhotoBooth. Dù sau đó, cơn mưa bất chợt kéo đến khiến kế hoạch dạo chơi Hồ Tây của chúng mình dang dở, nhưng anh lại chẳng hề tiếc nuối.</div>
+                    <div class="chapter-text" style="margin-top: 10px;">Anh nhớ đã đọc được một câu nói thế này: “Khi bạn tìm được đúng người, trời sẽ đổ mưa vào buổi hẹn hò đầu tiên. Để rồi sau đó, là những giờ phút tâm sự thủ thỉ cùng nhau đến tận 3 giờ sáng.”</div>
+                    <div class="chapter-text" style="margin-top: 10px;">Cảm ơn em, vì đã cùng anh vượt qua khoảng cách, vì đã xuất hiện trong cuộc đời anh. Cơn mưa hôm ấy không làm chúng mình xa nhau, mà chỉ làm cho những câu chuyện thêm sâu đậm và tình yêu thêm phần đáng nhớ.</div>
+                    <div class="chapter-closing">Mãi bên anh nhé, cô gái của anh!</div>
+                </div>
+            </div>
+            <div class="diary-footer">Tân ❤️ Thảo</div>
+        </div>
+    </div>
+
+</body>
+</html>
